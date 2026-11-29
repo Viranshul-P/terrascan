@@ -42,3 +42,18 @@ def test_confusion_matrix_rows_are_true_columns_are_predicted():
     matrix = confusion_matrix(preds, labels, num_classes=3)
     assert torch.equal(matrix, expected)
     assert matrix.sum() == len(labels)  # every image counted once
+
+
+def test_absent_class_scores_zero_and_pulls_down_macro_f1():
+    # class 2 never appears and is never predicted: no TP, FP or FN, so its F1 is 0.
+    labels = torch.tensor([0, 1, 0, 1])
+    preds = torch.tensor([0, 1, 0, 1])
+    assert per_class_f1(preds, labels, num_classes=3) == pytest.approx([1.0, 1.0, 0.0])
+    assert macro_f1(preds, labels, num_classes=3) == pytest.approx(2 / 3)
+
+
+def test_confusion_matrix_diagonal_counts_correct_predictions():
+    labels = torch.tensor([0, 1, 2, 2, 1, 0])
+    preds = torch.tensor([0, 2, 2, 1, 1, 0])
+    matrix = confusion_matrix(preds, labels, num_classes=3)
+    assert matrix.diag().sum().item() == (preds == labels).sum().item()
