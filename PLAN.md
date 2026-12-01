@@ -593,6 +593,71 @@ Docker Spaces need PRO; Render free at 0.1 CPU timed out in a local test). Use `
 
 ---
 
+## Phase 10 — Gujarat Land Atlas (user's direction, 2026-12-01; Claude does every part, no approval stops)
+
+**Why:** the finished project reads as "a basic EuroSAT classifier at 68%": a beginner dataset, 640 m blocky squares,
+10 European classes that don't fit Indian land, 4 small boxes. Phase 10 turns it into a statewide 10 m land-cover and
+land-change atlas of Gujarat with our own segmentation model and a checked, error-adjusted answer per district. The
+EuroSAT work becomes Chapter 1 ("the standard approach, measured, and why it failed").
+
+**Fixed decisions (Claude, 2026-12-01; reasons in PROGRESS.md):**
+- Area: Gujarat state boundary. One statewide grid: EPSG:32643 (UTM 43N), 10 m pixels, processed in 10 × 10 km blocks.
+- Seasons: dry season Dec–Feb, one map per year 2018 … 2026 (labelled by the Feb year). Years run in the order
+  2026, 2018, then the rest, so a two-year atlas exists early.
+- Input: Sentinel-2 L2A, 10 bands (B02 B03 B04 B08 at 10 m; B05 B06 B07 B8A B11 B12 resampled), per-scene +1000 offset
+  fix from the baseline, clouds and shadows masked with the SCL band, per-pixel median of the clearest scenes.
+- Classes (8, chosen for Gujarat, not Europe): Water, Trees, Mangroves, Wetland, Cropland, Built-up, Bare / salt flat,
+  Rangeland (shrub + grass).
+- Training labels: tier 2 only. Pixels where ESA WorldCover 2021 and Impact Observatory's annual map agree after mapping
+  to the 8 classes (both CC-BY 4.0, Planetary Computer). Evaluation never uses them as truth.
+- Check sample: random points across Gujarat, stratified by our predicted class, labelled tier 1C (Claude, blind to
+  every model and map). Areas reported with the standard error-adjusted estimator (stratified sampling, Olofsson et
+  al. 2014) as ± ranges. No "novel/first" claims: global annual 10 m maps already exist.
+
+### 10.0 Reframe the project
+**Ask:** rules (CLAUDE.md), this phase, PROGRESS.md, a new product/design brief (bold, creative, fun; replaces the
+"Apple-like restraint" brief in PRODUCT.md).
+**Done when:** files committed.
+
+### 10.1 Statewide grid and composites
+**Ask:** Gujarat boundary (open licence, source written down), the block list, and a block composite builder
+(STAC search over all tiles touching a block, SCL mask, offset fix, reprojection to the block grid, median). Run on a
+few blocks; measure seconds, MB downloaded and MB on disk per block; extrapolate the full run honestly.
+**Done when:** composites look right on a picture sheet; tests pass; the measured cost is in `results/atlas_cost.json`.
+
+### 10.2 Training and check data
+**Ask:** reference labels (agreement of the two maps) for a seeded random set of training/val blocks (split by block,
+with a spatial gap), stored next to their composites; the random check points drawn and labelled tier 1C.
+**Done when:** class counts per split and agreement rates are in `results/atlas_labels.json`.
+
+### 10.3 Segmentation model
+**Ask:** U-Net with a pretrained encoder on 10-band input, trained on 8 GB VRAM; `--fast-dev-run`; 3 seeds; choices on
+val blocks only. Baselines on the same check points: the reference maps themselves and the old EfficientNet classifier.
+**Done when:** `models/atlas_unet/seed<N>/` with metrics; comparison in `results/atlas_model.json`.
+
+### 10.4 Run the atlas
+**Ask:** predict every block for every year (resumable), write statewide class + confidence COGs, km² per class per
+year, change matrices, per-district tables, error-adjusted areas with ± ranges from the check sample.
+**Done when:** `results/atlas_areas.json` and the maps exist; spot checks pass.
+
+### 10.5 Change hotspots
+**Ask:** find the largest connected changes (e.g. bare → built-up), rank them, write each a short verified caption
+(sources opened, URL saved). **Done when:** `results/atlas_hotspots.json`.
+
+### 10.6 Web data
+**Ask:** map tiles (PMTiles) for class maps per year, satellite imagery and change; JSON for districts and hotspots;
+hosting plan (large files on Hugging Face if they don't fit the website host). **Done when:** tiles load locally.
+
+### 10.7–10.9 The new website
+**Ask:** new design brief and build: opens on the whole of Gujarat, a time scrubber 2018–2026, fly-to hotspots, district
+cards, a "spot the change" game, an honest one-line explanation above the fold, Chapter 1 as the origin story.
+Performance budget kept. **Done when:** builds, tests pass, screenshots on phone and laptop look right.
+
+### 10.10 README, report, write-up
+**Ask:** regenerate from `results/` around the atlas. **Done when:** every number traces to a file.
+
+---
+
 ## Learn it later (when your course reaches each topic)
 Claude Code builds the project now. You learn it properly as your course gets there, using the `docs/learn/` files
 and your own code. Before interviews, you must be able to explain each of these in your own words:

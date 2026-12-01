@@ -7,9 +7,17 @@ Files that drive this project:
 - `PROGRESS.md` — where we are. The single source of truth for "what's next".
 - `learn/` (git-ignored) — plain-English notes for the user to study later. Every step ends by adding to them.
 
-**Direction (user's decision, 2026-11-08):** TerraScan is a background research project, not a flagship. Claude does all
-the work; the user approves each plan and does only the unavoidable parts (sign-ups, pushing to Hugging Face). Main goal:
-clearly better detection on Indian land. Second goal: a multi-city India evaluation study.
+**Direction (user's decision, 2026-12-01, replaces all earlier ones):** TerraScan becomes the **Gujarat Land Atlas**: a
+10 m land-cover and land-change atlas of the whole of Gujarat, every dry season 2018–2026, made with our own segmentation
+model, checked with a random statewide sample, with error-adjusted areas (± ranges) per district, change hotspots, and a
+bold, creative, fun-to-use website. The old EuroSAT classifier work is Chapter 1 ("why the standard approach failed"),
+not the headline. Phase 10 in PLAN.md.
+
+**Who does what (user's rule, 2026-12-01):** Claude Code does EVERYTHING on this project: plans, code, data, labels,
+reviews, design, writing. The user only gives ideas. Do NOT ask the user for approvals, reviews, labels or choices:
+decide with your own judgement, write the decision and the reason in PROGRESS.md, and keep going. Only things that
+physically need the user's accounts (pushing to Hugging Face or GitHub under their name, deploy logins) are left to them,
+batched into one short list in PROGRESS.md.
 
 The user drives work with three commands:
 - `/next` — do the next step in PROGRESS.md
@@ -17,9 +25,10 @@ The user drives work with three commands:
 - `/review-step` — a fresh reviewer checks the last finished step
 
 ## How we work
-- ONE step per session. Never start the following step on your own, even if there's time left.
-- Before writing code, show a short plan for the step and wait for the user's OK.
-- Keep changes small. If a step turns out bigger than expected, stop and suggest splitting it.
+- Work through the Phase 10 steps in order and keep going while there is time; no plan approval is needed (2026-12-01).
+- Keep changes small and commit after each step. If a step turns out bigger than expected, split it yourself.
+- The rules below about the user doing "You do" parts, reviewing labels or answering questions are replaced by
+  "Who does what" above, wherever they disagree.
 - **You do** parts: Claude does them too (user's decision, 2026-10-30: the goal is a project to show now; the user
   will learn the details after their ML course). Only these stay with the user: anything that needs their accounts,
   logins or signatures (GitHub, W&B, Hugging Face, deploy services, pushing/publishing under their name), testing
@@ -27,7 +36,7 @@ The user drives work with three commands:
   PROGRESS.md, and tell the user exactly what to do.
 - Record honestly who did what. When Claude does a "You do" part (labels, judgements, write-ups), say so in
   PROGRESS.md and in any README, dataset/model card or blog text about it. Never present Claude's work as the user's.
-- If something is unclear or you're guessing, ask. Do not invent an answer.
+- If something is unclear, decide sensibly and write down the guess. Never invent facts, numbers or sources.
 - Explain in plain, simple English. The user is learning; short explanations beat long ones.
 
 ## Honesty rules (most important)
@@ -38,8 +47,9 @@ The user drives work with three commands:
 - If a training run, download or test fails, say so plainly. Don't hide it or quietly work around it.
 - **Label tiers (Indian data, from 2026-11-08; replaces the old "ask who labels" rule):**
   - Tier 1 = the user's existing hand labels (`data/india/labels_reviewed.csv`, final labels). The only human gold.
-    Used for evaluation. New tier-1 labels (for example in other cities, 8.7) are made only the way 4.2 did it: the
-    labeller works blind to the model's predictions and the user reviews every patch; ask the user how at that step.
+  - Tier 1C (from 2026-12-01) = check labels made by Claude, blind to every model and reference map, on randomly
+    sampled points. Used for evaluation in Phase 10. Always described as "labelled by eye by the author's AI
+    assistant, blind", never as human or ground truth; their uncertainty is part of every ± range we publish.
   - Tier 2 = public land-cover products (ESA WorldCover, Dynamic World): "noisy reference", for training or comparison,
     with the class mapping documented (8.2).
   - Tier 3 = model-assisted labels (pseudo-labels): flagged in the data, for training only.

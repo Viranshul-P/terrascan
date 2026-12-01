@@ -3,22 +3,17 @@
 Claude updates this at the end of every step. Keep entries short.
 
 ## Current step
-(none: project wrapped up as a portfolio piece, 2026-11-09. See "Wrap-up" in Decisions made.)
+10.1 Statewide grid and composites (Phase 10, Gujarat Land Atlas; started 2026-12-01)
 
 ## Status
-done
+in progress
 <!-- one of: not started | in progress | waiting on you | done -->
 
 ## Waiting on you
-1. Read `reports/writeup.md` (step 6.4 draft, written by Claude). If you are happy with it, rewrite it in your own voice and post
-   it yourself (DEV / Medium / Hashnode). Nothing has been posted.
-2. Optional, only if you want the multi-city study (8.7/8.8): it needs new human-reviewed labels in other cities. Tell Claude
-   and it will propose cities and a labelling plan for you to review.
-The 5.3d friends test (3 people, no explaining; then fix the top 3 problems) was deferred and is not planned any more.
+Nothing. Since 2026-12-01 Claude does every part (CLAUDE.md "Who does what"). Account-only actions (pushing to Hugging
+Face / GitHub under your name, deploy logins) will be listed here when they come up.
 Note for adding npm packages: npm 10.9.2 crashes when adding vitest ("edgesOut" bug), so packages are added with
 `npx -y npm@11.21.1 install ...`; plain `npm ci` works fine.
-<!-- When a step needs the user (labelling, W&B login, pushing to Hugging Face, writing a paragraph),
-     write exactly what they must do here. /next checks this before moving on. -->
 
 ## Steps
 - [x] 0.1 Repo skeleton
@@ -71,9 +66,18 @@ Note for adding npm packages: npm 10.9.2 crashes when adding vitest ("edgesOut" 
 - [x] 7.1 Open-source polish  <!-- done 2026-11-26 by Claude: CITATION.cff, CONTRIBUTING.md, issue templates, good first issues, badges, licence links -->
 - [-] 7.2 Launch  <!-- SKIPPED: project wrapped up as a portfolio piece -->
 - [-] 9.1 Optional, last: live "Map your own area" API  <!-- not done -->
+- [x] 10.0 Reframe the project (Gujarat Land Atlas)  <!-- 2026-12-01 by Claude -->
+- [ ] 10.1 Statewide grid and composites
+- [ ] 10.2 Training and check data
+- [ ] 10.3 Segmentation model
+- [ ] 10.4 Run the atlas
+- [ ] 10.5 Change hotspots
+- [ ] 10.6 Web data
+- [ ] 10.7-10.9 The new website
+- [ ] 10.10 README, report, write-up
 
 ## Log
-<!-- One line per finished step: - 0.1 — commit abc1234 — short note -->
+- 0.1 — commit abc1234 — short note -->
 - 0.1 — commit a5151ca — repo skeleton pushed to public GitHub repo, CI green
 - 0.2 — commit 76c9913 — CUDA torch (cu126) in .venv, check_env.py finds RTX 4060, W&B logged in
 - 1.1 — commit de5aec5 — EuroSAT RGB downloaded from Zenodo (MD5 checked), stratified 70/15/15 split (seed 42) in data/splits/
@@ -141,6 +145,15 @@ Note for adding npm packages: npm 10.9.2 crashes when adding vitest ("edgesOut" 
 - Wrap-up (2026-11-09, user's decision: "wrapping TerraScan up as a finished portfolio project. No new models or experiments"):
   (1) `git push origin main` (3fc119c..bf3408b); (2) one-line note on the Explorer map: "Model predictions. Accuracy on Indian data: 68% ± 3 (81 test patches). Some areas are mislabelled." (web/src/lib/story.ts `modelNote`, read from web/public/data/story.json = results/india_after.json; 1 new web test, 83 pass, tsc clean; checked on screen at desktop and phone size);
   (3) step 6.3 README: src/readme.py + src/readme_template.md + configs/readme.yaml fill README.md from results/ (+ the same model-card code); tests/test_readme.py (7 tests); includes "Known limitations" with the Sabarmati and Residential/Industrial examples, numbers from results/error_audit.json; (4) 6.4, 7.1, 7.2 marked skipped, short MIT LICENSE added; (5) learn/ notes updated (git-ignored); (6) committed and pushed. ruff clean (also fixed 3 over-long docstring lines in scripts/check_sat_ms_scaling.py).
+- 10.0 (Claude, 2026-12-01): user's new direction after friends called the project vague and basic: Gujarat Land
+  Atlas (PLAN.md Phase 10). Rules changed: Claude does everything, no approval stops; new label tier 1C (Claude's blind
+  check labels, never called human). Checked on Planetary Computer: 52-53 Sentinel-2 tiles touch a box around Gujarat,
+  at least 8 (2018) / 12 (2026) scenes per tile under 10% cloud in Dec-Feb; esa-worldcover (2020-2021, 16 items) and
+  io-lulc-annual-v02 (2017-2023, 28 items) cover Gujarat, both CC-BY-4.0. Decisions and reasons: PLAN.md Phase 10 header
+  (one UTM 43N grid: Gujarat lies mostly in zone 43, the west part in 42; 8 classes include Bare/salt flat and Mangroves
+  because the Rann of Kutch and the Gulf of Kutch coast have no EuroSAT class; tier-2 agreement labels because 8.4
+  showed single-source map labels hurt).
+<!-- One line per finished step: 
 
 ## Decisions made
 - **Wrap-up (user's decision, 2026-11-09): the project is finished as a portfolio piece.** No new models or experiments. 8.3b was stopped
