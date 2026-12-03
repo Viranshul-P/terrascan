@@ -13,7 +13,7 @@ in progress
 Code for 10.2-10.5 is written, tested and committed. Long jobs running in the background (logs git-ignored):
 statewide composites 2026 then 2018 (`imagery/atlas/long_run_2.log`, resumable: re-run
 `python -m src.atlas_composite run --year <Y>` if stopped) and U-Net seeds 43/44 (`models/logs/`).
-1. When seeds 43 and 44 exist: `python -m src.atlas_model_report` -> results/atlas_model.json.
+1. DONE 2026-12-03: results/atlas_model.json (3 seeds).
 2. When all 2,103 blocks of a year exist (check `summary` for blocks_failed; re-run `run` to retry failures):
    `python -m src.atlas_predict --year <Y> --model models/atlas_unet_weighted/seed42`.
 3. When 2018 and 2026 composites exist: `python -m src.atlas_check sheets`, label all 600 points BLIND from the
@@ -185,6 +185,11 @@ Note for adding npm packages: npm 10.9.2 crashes when adding vitest ("edgesOut" 
   Mangroves 23,242 px, Wetland only 980 px (the two maps almost never agree on wetland), so the model cannot learn
   Wetland from these labels; this goes into every write-up. One slip, fixed: two blocks labelled by hand as a live
   test had no manifest rows, which stopped the summary; they were relabelled through the normal path.
+- 10.3 (Claude, 2026-12-03): U-Net (ResNet-34 ImageNet encoder, 6 bands, class-weighted loss), seeds 42/43/44,
+  results/atlas_model.json: val agreement with the tier-2 reference 0.973 +- 0.0015, val macro F1 0.7782 +- 0.0101
+  (Wetland F1 0 in every seed: ~1,000 training pixels). Chosen on val seed 42 over the plain loss (macro F1 0.789 vs
+  0.676; plain never predicts Mangroves). Val = agreement with public maps on pixels where they agree, NOT accuracy;
+  accuracy comes from the blind check points (still to do). Maps are made with seed 42.
 <!-- One line per finished step: 
 
 ## Decisions made

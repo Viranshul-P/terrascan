@@ -1,0 +1,86 @@
+{
+ "made_by": "src/atlas_model_report.py",
+ "what_val_means": "agreement with tier-2 reference labels (ESA WorldCover 2021 and Impact Observatory 2021 where they agree) on 60 val blocks; not accuracy",
+ "chosen_model": "models/atlas_unet_weighted/seed<N> (U-Net, ResNet-34 ImageNet encoder, 6 bands, class-weighted loss)",
+ "seeds": [
+  42,
+  43,
+  44
+ ],
+ "chosen": {
+  "val_agreement": {
+   "mean": 0.973,
+   "std": 0.0015
+  },
+  "val_macro_f1": {
+   "mean": 0.7782,
+   "std": 0.0101
+  },
+  "val_f1_per_class": {
+   "Water": {
+    "mean": 0.9626,
+    "std": 0.0056
+   },
+   "Trees": {
+    "mean": 0.7181,
+    "std": 0.0621
+   },
+   "Mangroves": {
+    "mean": 0.8213,
+    "std": 0.0398
+   },
+   "Wetland": {
+    "mean": 0.0,
+    "std": 0.0
+   },
+   "Cropland": {
+    "mean": 0.9861,
+    "std": 0.0011
+   },
+   "Built-up": {
+    "mean": 0.897,
+    "std": 0.0129
+   },
+   "Bare": {
+    "mean": 0.96,
+    "std": 0.0173
+   },
+   "Rangeland": {
+    "mean": 0.8808,
+    "std": 0.0045
+   }
+  }
+ },
+ "choice_on_val_seed42": {
+  "plain_loss": {
+   "val_agreement": 0.9719,
+   "val_macro_f1": 0.6759,
+   "val_f1_per_class": {
+    "Water": 0.9614,
+    "Trees": 0.7338,
+    "Mangroves": 0.0,
+    "Wetland": 0.0,
+    "Cropland": 0.9858,
+    "Built-up": 0.8804,
+    "Bare": 0.9659,
+    "Rangeland": 0.8798
+   }
+  },
+  "class_weighted": {
+   "val_agreement": 0.9727,
+   "val_macro_f1": 0.7894,
+   "val_f1_per_class": {
+    "Water": 0.9549,
+    "Trees": 0.7767,
+    "Mangroves": 0.876,
+    "Wetland": 0.0,
+    "Cropland": 0.9865,
+    "Built-up": 0.9046,
+    "Bare": 0.9364,
+    "Rangeland": 0.8804
+   }
+  },
+  "picked": "class_weighted (higher val macro F1; the plain model never predicts Mangroves)"
+ },
+ "map_model": "models/atlas_unet_weighted/seed42 (one training run makes the maps)"
+}
