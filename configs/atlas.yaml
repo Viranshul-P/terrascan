@@ -79,6 +79,7 @@ split:
   n_train: 240
   n_val: 60
 label_dir: imagery/atlas/labels            # one uint8 GeoTIFF per block (git-ignored)
+map_dir: imagery/atlas/maps                # class + confidence per block and year (10.4, git-ignored)
 split_csv: data/splits/atlas_blocks.csv        # saved once, tracked, never re-split
 label_results: results/atlas_labels.json
 

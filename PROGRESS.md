@@ -163,6 +163,12 @@ Note for adding npm packages: npm 10.9.2 crashes when adding vitest ("edgesOut" 
   counter that wrapped (negative download), now the 64-bit adapter counters; (2) blocks on a tile edge with no whole
   scene got cloud-free SLIVERS (0.01% of the block) as their 4 scenes, so 99.9% of the block had no data; scenes are
   now ranked by how much of the block they cover, worst block now 0.66% never clear.
+- 10.2a (Claude, 2026-12-03): tier-2 reference labels for 240 train + 60 val blocks (2021 composites), from the
+  agreement of WorldCover 2021 and Impact Observatory 2021 (results/atlas_labels.json): the two maps agree on 70.4%
+  of train and 76.5% of val pixels where both have a class. Labels are very uneven: Cropland is 67.9% of train labels,
+  Mangroves 23,242 px, Wetland only 980 px (the two maps almost never agree on wetland), so the model cannot learn
+  Wetland from these labels; this goes into every write-up. One slip, fixed: two blocks labelled by hand as a live
+  test had no manifest rows, which stopped the summary; they were relabelled through the normal path.
 <!-- One line per finished step: 
 
 ## Decisions made

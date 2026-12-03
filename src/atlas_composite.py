@@ -30,6 +30,7 @@ import planetary_computer
 import pystac_client
 import rasterio
 from rasterio.enums import Resampling
+from rasterio.merge import merge
 from rasterio.transform import from_origin
 from rasterio.vrt import WarpedVRT
 from rasterio.warp import transform_bounds
@@ -173,6 +174,23 @@ def save_block(path, composite, count, grid, band_names):
 
 def block_path(cfg, block_id, year):
     return Path(cfg["composite_dir"]) / year / f"{block_id}.tif"
+
+
+def read_window(cfg, blocks, year, left, top, size_px, n_bands):
+    """(size, size, n_bands) uint16 of the composites with top-left corner (left, top), mosaicked
+    over every block it touches; 0 = no data or block not built. Corners on pixel edges, so no
+    resampling happens.
+    """
+    pixel, block_m = cfg["grid"]["pixel_m"], cfg["grid"]["block_px"] * cfg["grid"]["pixel_m"]
+    right, bottom = left + size_px * pixel, top - size_px * pixel
+    near = blocks[(blocks.x_min < right) & (blocks.x_min + block_m > left)
+                  & (blocks.y_max > bottom) & (blocks.y_max - block_m < top)]
+    files = [p for p in (block_path(cfg, b, year) for b in near.block_id) if p.exists()]
+    if not files:
+        return np.zeros((size_px, size_px, n_bands), dtype=np.uint16)
+    data, _ = merge(files, bounds=(left, bottom, right, top), indexes=list(range(1, n_bands + 1)),
+                    nodata=0)
+    return data[:, :size_px, :size_px].transpose(1, 2, 0)
 
 
 def manifest_path(cfg, year):

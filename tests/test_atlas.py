@@ -244,3 +244,34 @@ def test_chip_puts_the_point_pixel_in_the_middle(tmp_path):
     c = chip(cfg, blocks, "2026", 160.0, 100.0, 4)
     assert c[2, 2, 0] == 100 * 8 + 3 + 1   # crosses the block edge, point pixel at [2, 2]
     assert c[0, 0, 0] == 100 * 6 + 1 + 1
+
+
+class BandZeroIsWater(torch.nn.Module):
+    """Fake 2-class model: class 0 where band 0 is bright, else class 1 (no learning)."""
+
+    def forward(self, x):
+        return torch.cat([x[:, :1], -x[:, :1]], 1)
+
+
+def test_predict_block_keeps_the_middle_aligned(tmp_path):
+    from src.atlas_predict import predict_block
+    cfg = {"grid": {"pixel_m": 20, "block_px": 8, "crs": "EPSG:32643"}, "bands": ["B02"],
+           "composite_dir": str(tmp_path)}
+    blocks = pd.DataFrame([{"block_id": "r000_c000", "x_min": 0.0, "y_max": 160.0}])
+    values = np.full((8, 8, 1), 1000, np.uint16)
+    values[2, 5] = 9000  # one bright pixel
+    count = np.ones((8, 8), np.uint16)
+    count[7, 7] = 0  # never clear
+    save_block(tmp_path / "2026" / "r000_c000.tif", values, count, block_grid(blocks.iloc[0], cfg),
+               ["B02"])
+    classes, conf = predict_block(BandZeroIsWater(), blocks.iloc[0], cfg, blocks, "2026",
+                                  [0.5], [0.1], torch.device("cpu"))
+    assert classes.shape == (8, 8) and classes[2, 5] == 0 and classes[0, 0] == 1
+    assert classes[7, 7] == NO_LABEL and conf[7, 7] == 0 and conf[2, 5] == 100
+
+
+def test_class_weights_commonest_is_one_and_capped():
+    from src.atlas_train import class_weights
+    y = np.array([0] * 400 + [1] * 100 + [2] * 1 + [NO_LABEL] * 50, dtype=np.uint8)
+    w = class_weights(y, 4, cap=10)
+    assert w[0] == 1 and np.isclose(w[1], 2) and w[2] == 10 and w[3] == 10  # 20 and absent capped

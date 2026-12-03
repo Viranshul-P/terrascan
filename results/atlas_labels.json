@@ -1,0 +1,67 @@
+{
+ "made_by": "src/atlas_labels.py summary",
+ "config": "configs/atlas.yaml",
+ "tier": "2 (noisy reference: agreement of ESA WorldCover 2021 and Impact Observatory 2021; never ground truth)",
+ "classes": [
+  "Water",
+  "Trees",
+  "Mangroves",
+  "Wetland",
+  "Cropland",
+  "Built-up",
+  "Bare",
+  "Rangeland"
+ ],
+ "splits": {
+  "train": {
+   "blocks": 240,
+   "labelled_px": 42226598,
+   "agreement_rate": 0.7038,
+   "px_per_class": {
+    "Water": 3233874,
+    "Trees": 1341108,
+    "Mangroves": 23242,
+    "Wetland": 980,
+    "Cropland": 28675200,
+    "Built-up": 946891,
+    "Bare": 1624053,
+    "Rangeland": 6381250
+   },
+   "share_per_class": {
+    "Water": 0.0766,
+    "Trees": 0.0318,
+    "Mangroves": 0.0006,
+    "Wetland": 0.0,
+    "Cropland": 0.6791,
+    "Built-up": 0.0224,
+    "Bare": 0.0385,
+    "Rangeland": 0.1511
+   }
+  },
+  "val": {
+   "blocks": 60,
+   "labelled_px": 10959812,
+   "agreement_rate": 0.765,
+   "px_per_class": {
+    "Water": 529969,
+    "Trees": 68913,
+    "Mangroves": 12780,
+    "Wetland": 641,
+    "Cropland": 9000816,
+    "Built-up": 247019,
+    "Bare": 350924,
+    "Rangeland": 748750
+   },
+   "share_per_class": {
+    "Water": 0.0484,
+    "Trees": 0.0063,
+    "Mangroves": 0.0012,
+    "Wetland": 0.0001,
+    "Cropland": 0.8213,
+    "Built-up": 0.0225,
+    "Bare": 0.032,
+    "Rangeland": 0.0683
+   }
+  }
+ }
+}

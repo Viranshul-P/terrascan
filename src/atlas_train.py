@@ -91,6 +91,14 @@ def scores(matrix, classes):
             "f1_per_class": dict(zip(classes, np.round(f1, 4).tolist()))}
 
 
+def class_weights(y, n_classes, cap):
+    """Loss weight per class: 1 / sqrt(share of labelled pixels), the commonest class = 1,
+    capped so a class with almost no pixels (Wetland: ~1,000) cannot dominate the loss."""
+    counts = np.bincount(y[y != NO_LABEL].ravel(), minlength=n_classes).astype(float)
+    w = 1 / np.sqrt(np.maximum(counts, 1) / counts.sum())
+    return np.minimum(w / w.min(), cap)
+
+
 def pad_to(x, multiple=32):
     """Reflect-pad H and W up to a multiple (U-Net needs sizes divisible by 32)."""
     h, w = x.shape[-2:]
@@ -157,9 +165,16 @@ def main():
     steps = cfg["crops_per_epoch"] // cfg["batch_size"]
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, epochs * steps)
     scaler = torch.amp.GradScaler(enabled=device.type == "cuda")
-    loss_fn = torch.nn.CrossEntropyLoss(ignore_index=NO_LABEL)
+    weights = None
+    if cfg["class_weight_cap"]:
+        weights = class_weights(y_train, len(classes), cfg["class_weight_cap"])
+        print("class weights", dict(zip(classes, np.round(weights, 2).tolist())), flush=True)
+        weights = torch.tensor(weights, dtype=torch.float32, device=device)
+    loss_fn = torch.nn.CrossEntropyLoss(weight=weights, ignore_index=NO_LABEL)
 
-    best, best_state, history, waited, start = float("inf"), None, [], 0, time.time()
+    # Best epoch = highest val macro F1 (every class counts equally), not val loss: the weighted
+    # variant optimises a weighted loss, so plain val loss would be unfair to it.
+    best, best_state, history, waited, start = -1.0, None, [], 0, time.time()
     for epoch in range(1, epochs + 1):
         model.train()
         total = 0.0
@@ -180,8 +195,8 @@ def main():
         history.append({"epoch": epoch, "train_loss": total / (step + 1), "val_loss": val_loss,
                         "val_agreement": s["agreement"], "val_macro_f1": s["macro_f1"]})
         print(json.dumps(history[-1]), flush=True)
-        if val_loss < best:
-            best, waited, best_matrix = val_loss, 0, matrix
+        if s["macro_f1"] > best:
+            best, waited, best_matrix, best_epoch = s["macro_f1"], 0, matrix, epoch
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
         else:
             waited += 1
@@ -191,7 +206,7 @@ def main():
     metrics = {"made_by": "src/atlas_train.py", "seed": args.seed,
                "note": "val = agreement with tier-2 reference labels (two public maps that agree), "
                        "not accuracy against truth",
-               "best_val_loss": round(best, 4), **{f"val_{k}": v for k, v in
+               "best_epoch": best_epoch, **{f"val_{k}": v for k, v in
                                                     scores(best_matrix, classes).items()},
                "val_confusion": best_matrix.tolist(), "classes": classes,
                "norm_mean": mean, "norm_std": std, "epochs_run": epoch,

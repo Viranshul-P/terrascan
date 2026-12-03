@@ -13,9 +13,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from rasterio.merge import merge
 
-from src.atlas_composite import block_path, blocks_table
+from src.atlas_composite import blocks_table, read_window
 from src.atlas_grid import read_yaml
 
 YEARS = ["2018", "2026"]
@@ -24,21 +23,11 @@ CHIP_PX, CONTEXT_PX, PER_SHEET = 64, 256, 10
 
 def chip(cfg, blocks, year, x, y, size_px):
     """(size, size, bands) uint16 with the pixel whose top-left corner is (x, y) at [size // 2,
-    size // 2]; mosaicked over the blocks, 0 = no data. Bounds fall on pixel edges (no resampling).
+    size // 2]; mosaicked over the blocks, 0 = no data.
     """
     pixel = cfg["grid"]["pixel_m"]
     left, top = x - size_px // 2 * pixel, y + size_px // 2 * pixel
-    right, bottom = left + size_px * pixel, top - size_px * pixel
-    block_m = cfg["grid"]["block_px"] * cfg["grid"]["pixel_m"]
-    near = blocks[(blocks.x_min < right) & (blocks.x_min + block_m > left)
-                  & (blocks.y_max > bottom) & (blocks.y_max - block_m < top)]
-    files = [p for p in (block_path(cfg, b, year) for b in near.block_id) if p.exists()]
-    n_bands = len(cfg["bands"])
-    if not files:
-        return np.zeros((size_px, size_px, n_bands), dtype=np.uint16)
-    data, _ = merge(files, bounds=(left, bottom, right, top), indexes=list(range(1, n_bands + 1)),
-                    nodata=0)
-    return data[:, :size_px, :size_px].transpose(1, 2, 0)
+    return read_window(cfg, blocks, year, left, top, size_px, len(cfg["bands"]))
 
 
 def true_colour(c):

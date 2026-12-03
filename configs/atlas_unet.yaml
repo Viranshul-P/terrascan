@@ -10,5 +10,6 @@ batch_size: 16
 epochs: 40
 lr: 0.0003
 weight_decay: 0.0001
-patience: 6                    # stop when val loss has not improved for this many epochs
+patience: 8                    # stop when val macro F1 has not improved for this many epochs
 val_batch_size: 4
+class_weight_cap: 0            # 0 = plain loss; else 1/sqrt(class share) weights, capped (val-chosen, 10.3)
