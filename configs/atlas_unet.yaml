@@ -1,0 +1,14 @@
+# Step 10.3: U-Net land-cover model for the Gujarat Land Atlas (src/atlas_train.py).
+# Data settings (blocks, classes, label year) come from configs/atlas.yaml.
+run_name: atlas_unet
+atlas_config: configs/atlas.yaml
+encoder: resnet34              # segmentation_models_pytorch encoder name
+encoder_weights: imagenet      # first conv widened from 3 to 6 bands by smp
+crop_px: 256                   # 256 px x 20 m = 5.1 km
+crops_per_epoch: 2400          # random crops per epoch (10 per train block)
+batch_size: 16
+epochs: 40
+lr: 0.0003
+weight_decay: 0.0001
+patience: 6                    # stop when val loss has not improved for this many epochs
+val_batch_size: 4

@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 import rasterio
+import torch
 from shapely.geometry import Point, box, mapping
 
 from src.atlas_composite import (
@@ -197,3 +198,49 @@ def test_draw_points_inside_and_locate_pixels():
     ids, rows, cols = locate(np.array([5, 19_999.0]), np.array([19_990.0, 1]), blocks, cfg)
     assert ids == ["r000_c000", "r001_c001"]
     assert rows.tolist() == [0, 499] and cols.tolist() == [0, 499]
+
+
+def test_random_crops_keep_labels_aligned_with_pixels():
+    from src.atlas_train import random_crops
+    rng = np.random.default_rng(0)
+    x = rng.integers(1, 5000, (3, 6, 40, 40)).astype(np.uint16)
+    y = (x[:, 0] % 7).astype(np.uint8)  # label is a function of the pixel, so it must follow it
+    xb, yb = random_crops(x, y, n=20, size=16, rng=rng)
+    assert xb.shape == (20, 6, 16, 16) and yb.shape == (20, 16, 16)
+    assert torch.equal(xb[:, 0] % 7, yb)
+
+
+def test_confusion_and_scores_skip_unlabelled():
+    from src.atlas_train import confusion, scores
+    target = np.array([0, 0, 1, 1, NO_LABEL])
+    pred = np.array([0, 1, 1, 1, 0])
+    m = confusion(pred, target, 2)
+    assert m.tolist() == [[1, 1], [0, 2]]
+    s = scores(m, ["a", "b"])
+    assert s["agreement"] == 0.75 and s["f1_per_class"] == {"a": round(2 / 3, 4), "b": 0.8}
+
+
+def test_band_stats_ignore_empty_pixels_and_pad():
+    from src.atlas_train import band_stats, pad_to
+    x = np.zeros((1, 2, 2, 2), dtype=np.uint16)
+    x[0, :, 0, :] = [[1000, 3000], [2000, 2000]]  # row 1 has no data
+    mean, std = band_stats(x)
+    assert np.allclose(mean, [0.2, 0.2]) and np.allclose(std, [0.1, 0.0])
+    assert pad_to(torch.zeros(1, 2, 500, 500)).shape[-2:] == (512, 512)
+
+
+def test_chip_puts_the_point_pixel_in_the_middle(tmp_path):
+    from src.atlas_check import chip
+    cfg = {"grid": {"pixel_m": 20, "block_px": 8, "crs": "EPSG:32643"}, "bands": ["B02"],
+           "composite_dir": str(tmp_path)}
+    blocks = pd.DataFrame([{"block_id": "r000_c000", "x_min": 0.0, "y_max": 160.0},
+                           {"block_id": "r000_c001", "x_min": 160.0, "y_max": 160.0}])
+    for i, b in blocks.iterrows():  # pixel value = 100 * global column + row + 1
+        cols = np.arange(8) + 8 * i
+        values = (100 * cols[None, :] + np.arange(8)[:, None] + 1).astype(np.uint16)
+        save_block(tmp_path / "2026" / f"{b.block_id}.tif", values[..., None],
+                   np.ones((8, 8), np.uint16), block_grid(b, cfg), ["B02"])
+    # pixel at global column 8 (first of the 2nd block), row 3: top-left corner (160, 100)
+    c = chip(cfg, blocks, "2026", 160.0, 100.0, 4)
+    assert c[2, 2, 0] == 100 * 8 + 3 + 1   # crosses the block edge, point pixel at [2, 2]
+    assert c[0, 0, 0] == 100 * 6 + 1 + 1
