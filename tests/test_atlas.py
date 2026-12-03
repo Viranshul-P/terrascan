@@ -275,3 +275,21 @@ def test_class_weights_commonest_is_one_and_capped():
     y = np.array([0] * 400 + [1] * 100 + [2] * 1 + [NO_LABEL] * 50, dtype=np.uint8)
     w = class_weights(y, 4, cap=10)
     assert w[0] == 1 and np.isclose(w[1], 2) and w[2] == 10 and w[3] == 10  # 20 and absent capped
+
+
+def test_block_km2_true_area_shrinks_away_from_zone_centre():
+    from src.atlas_areas import block_km2
+    cfg = {"grid": {"crs": "EPSG:32643", "pixel_m": 20, "block_px": 500}}
+    centre = block_km2({"x_min": 495_000.0, "y_max": 2_550_000.0}, cfg)  # 75 E
+    west = block_km2({"x_min": 100_000.0, "y_max": 2_550_000.0}, cfg)    # about 71 E
+    assert abs(centre - 100 / 0.9996 ** 2) < 0.01  # grid metres = 0.9996 true metres at 75 E
+    assert west < centre - 0.3  # the grid stretches away from 75 E, so true area is smaller
+
+
+def test_district_raster_and_pair_counts():
+    from src.atlas_areas import count_pairs, district_raster
+    grid = ("EPSG:32643", rasterio.transform.from_origin(0, 40, 10, 10), 4)
+    d = district_raster([box(0, 20, 20, 40), box(20, 0, 40, 20)], grid)
+    assert d.tolist() == [[1, 1, 0, 0], [1, 1, 0, 0], [0, 0, 2, 2], [0, 0, 2, 2]]
+    m = np.array([[0, 1, 1, 1], [0, 0, 1, 1], [1, 1, 1, 0], [1, 1, 1, 1]])
+    assert count_pairs(d, m, 3, 2).tolist() == [[0, 8], [3, 1], [1, 3]]  # row 0 = no district
