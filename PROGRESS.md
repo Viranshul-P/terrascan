@@ -9,6 +9,21 @@ Claude updates this at the end of every step. Keep entries short.
 in progress
 <!-- one of: not started | in progress | waiting on you | done -->
 
+## Next actions (Phase 10, written 2026-12-03 17:50; do them in this order)
+Code for 10.2-10.5 is written, tested and committed. Long jobs running in the background (logs git-ignored):
+statewide composites 2026 then 2018 (`imagery/atlas/long_run_2.log`, resumable: re-run
+`python -m src.atlas_composite run --year <Y>` if stopped) and U-Net seeds 43/44 (`models/logs/`).
+1. When seeds 43 and 44 exist: `python -m src.atlas_model_report` -> results/atlas_model.json.
+2. When all 2,103 blocks of a year exist (check `summary` for blocks_failed; re-run `run` to retry failures):
+   `python -m src.atlas_predict --year <Y> --model models/atlas_unet_weighted/seed42`.
+3. When 2018 and 2026 composites exist: `python -m src.atlas_check sheets`, label all 600 points BLIND from the
+   sheets only (tier 1C) into data/splits/atlas_check_labels.csv (point_id,label_2018,label_2026; a class name or
+   `unclear`). Do not look at any map or model output for those points before the file is committed.
+4. Only then: `python -m src.atlas_check reference`, `python -m src.atlas_areas --years 2018 2026`,
+   `python -m src.atlas_evaluate`, `python -m src.atlas_hotspots --years 2018 2026`; write hotspot captions only
+   from opened sources.
+5. Other years (2019-2025) with the same run/predict commands, then 10.6 web data, 10.7-10.9 website.
+
 ## Waiting on you
 Nothing. Since 2026-12-01 Claude does every part (CLAUDE.md "Who does what"). Account-only actions (pushing to Hugging
 Face / GitHub under your name, deploy logins) will be listed here when they come up.
