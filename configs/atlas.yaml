@@ -81,6 +81,8 @@ split:
 label_dir: imagery/atlas/labels            # one uint8 GeoTIFF per block (git-ignored)
 map_dir: imagery/atlas/maps                # class + confidence per block and year (10.4, git-ignored)
 mapped_areas: results/atlas_mapped_areas.json   # 10.4b, mapped km² per district / class / year
+check_results: results/atlas_check.json        # accuracy on the check points, baselines, change (atlas_evaluate)
+area_results: results/atlas_areas.json         # error-adjusted km² with 95% ranges (atlas_evaluate)
 split_csv: data/splits/atlas_blocks.csv        # saved once, tracked, never re-split
 label_results: results/atlas_labels.json
 

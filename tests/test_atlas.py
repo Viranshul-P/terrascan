@@ -310,3 +310,12 @@ def test_changed_into_cell_shares_and_hotspots():
     assert len(found) == 1 and found[0]["cells"] == 5
     assert np.isclose(found[0]["changed_km2"], (4 * 0.5 + 1.0) * 0.04)
     assert found[0]["cell_box"] == [0, 0, 3, 3]
+
+
+def test_share_ci_and_reference_hits():
+    from src.atlas_evaluate import reference_hits, share_ci
+    s = share_ci([True] * 8 + [False] * 2)
+    assert s["share"] == 0.8 and np.isclose(s["ci95"], round(1.96 * np.sqrt(0.16 / 9), 4))
+    io_map = {2: ["Trees", "Mangroves"], 5: ["Cropland"]}
+    hits = reference_hits(np.array([2, 2, 5, 5]), np.array([2, 4, 4, 1]), io_map, CLASSES)
+    assert hits.tolist() == [True, False, True, False]  # IO Trees counts for a mangrove point

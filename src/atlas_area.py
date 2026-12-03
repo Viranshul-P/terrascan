@@ -28,14 +28,16 @@ def error_adjusted(map_area, map_class, ref_class, n_classes):
     n_i = counts.sum(1)
     with np.errstate(invalid="ignore", divide="ignore"):
         share = counts / n_i[:, None]                             # n_ij / n_i
-        p = w[:, None] * share                                    # p_ij, area proportions
-        var_terms = w[:, None] ** 2 * share * (1 - share) / (n_i[:, None] - 1)
-        area_share = p.sum(0)                              # p_.j
+        # a map class with no mapped area adds nothing (and needs no points)
+        p = np.where(w[:, None] == 0, 0, w[:, None] * share)     # p_ij, area proportions
+        var_terms = np.where(w[:, None] == 0, 0,
+                             w[:, None] ** 2 * share * (1 - share) / (n_i[:, None] - 1))
+        area_share = p.sum(0)                                     # p_.j
         se_share = np.sqrt(var_terms.sum(0))
         users = np.diag(share)                                    # U_i = n_ii / n_i
         producers = np.diag(p) / area_share                       # P_j = p_jj / p_.j
         overall = np.diag(p).sum()
-        se_overall = np.sqrt(np.sum(w ** 2 * users * (1 - users) / (n_i - 1)))
+        se_overall = np.sqrt(np.sum(np.where(w == 0, 0, w ** 2 * users * (1 - users) / (n_i - 1))))
     return {"area": area_share * total, "area_se": se_share * total,
             "area_ci95": 1.96 * se_share * total, "users_accuracy": users,
             "producers_accuracy": producers, "overall_accuracy": overall,

@@ -35,3 +35,10 @@ def test_seed_summary_mean_std():
     s = seed_summary(runs)
     assert s["val_agreement"] == {"mean": 0.85, "std": 0.05}
     assert s["val_f1_per_class"]["a"] == {"mean": 0.6, "std": 0.1}
+
+
+def test_class_with_no_mapped_area_adds_nothing():
+    # Class 2 is never mapped (0 km²) and has no points; class 0 points include one real class 2.
+    out = error_adjusted([60, 40, 0], [0, 0, 0, 1, 1], [0, 0, 2, 1, 1], 3)
+    assert np.allclose(out["area"], [40, 40, 20])
+    assert not np.isnan(out["area_se"]).any() and np.isclose(out["overall_accuracy"], 0.8)
