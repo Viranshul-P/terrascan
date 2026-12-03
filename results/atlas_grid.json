@@ -1,0 +1,17 @@
+{
+ "made_by": "src/atlas_grid.py",
+ "config": "configs/atlas.yaml",
+ "state": "Gujarat",
+ "state_area_km2_geodesic": 185151,
+ "state_area_km2_in_grid_crs": 185672,
+ "districts": 33,
+ "blocks": 2103,
+ "blocks_fully_inside": 1630,
+ "bounds_lonlat": [
+  68.093,
+  20.119,
+  74.477,
+  24.712
+ ],
+ "note": "Boundary: geoBoundaries IND ADM1 (DataMeet, 2011). Grid CRS areas are a little too large in the far west (outside UTM zone 43); use the geodesic area."
+}

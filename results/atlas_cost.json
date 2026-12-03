@@ -1,0 +1,66 @@
+{
+ "made_by": "src/atlas_composite.py summary",
+ "config": "configs/atlas.yaml",
+ "n_blocks_statewide": 2103,
+ "years": {
+  "2018": {
+   "blocks_done": 30,
+   "blocks_failed": 0,
+   "mean_seconds_per_block": 11.1,
+   "gb_on_disk": 0.07,
+   "mean_scenes_per_block": 4.0,
+   "blocks_with_pixels_never_clear": 8,
+   "worst_frac_never_clear": 0.0066
+  },
+  "2026": {
+   "blocks_done": 30,
+   "blocks_failed": 0,
+   "mean_seconds_per_block": 14.1,
+   "gb_on_disk": 0.07,
+   "mean_scenes_per_block": 4.0,
+   "blocks_with_pixels_never_clear": 2,
+   "worst_frac_never_clear": 0.0063
+  }
+ },
+ "runs": [
+  {
+   "year": "2026",
+   "blocks": 30,
+   "workers": 3,
+   "wall_seconds": 122.1,
+   "mb_received_laptop": 1267.6
+  },
+  {
+   "year": "2018",
+   "blocks": 30,
+   "workers": 3,
+   "wall_seconds": 109.0,
+   "mb_received_laptop": 1090.0
+  },
+  {
+   "year": "2026",
+   "blocks": 30,
+   "workers": 3,
+   "wall_seconds": 144.3,
+   "mb_received_laptop": 1295.7
+  },
+  {
+   "year": "2018",
+   "blocks": 30,
+   "workers": 3,
+   "wall_seconds": 111.9,
+   "mb_received_laptop": 1103.2
+  }
+ ],
+ "full_run_estimate": {
+  "measured_blocks": 120,
+  "wall_seconds_per_block": 4.1,
+  "mb_downloaded_per_block": 39.6,
+  "mb_on_disk_per_block": 2.33,
+  "hours_one_year": 2.4,
+  "hours_all_years": 21.3,
+  "gb_downloaded_all_years": 750,
+  "gb_on_disk_all_years": 44.2,
+  "note": "Straight-line estimate from the sample runs; download counts the whole laptop's network during the runs (Windows adapter counters), so it is an upper bound."
+ }
+}

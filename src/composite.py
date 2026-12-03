@@ -45,12 +45,12 @@ def check_same_grid(grids):
 def median_composite(values_list, has_data_list, rows_per_chunk=256):
     """Per-pixel median over scenes, ignoring each scene's no-data pixels.
 
-    values_list: (H, W, 3) offset-free values, one per scene. Returns (H, W, 3) float32 and a
-    mask of pixels with data in at least one scene. Done in strips of rows to save memory.
+    values_list: (H, W, C) offset-free values, one per scene (C = 3 for RGB, 6 for the atlas).
+    Returns (H, W, C) float32 and a mask of pixels with data in at least one scene. Done in
+    strips of rows to save memory.
     """
-    height, width, _ = values_list[0].shape
-    out = np.full((height, width, 3), np.nan, dtype=np.float32)
-    for top in range(0, height, rows_per_chunk):
+    out = np.full(values_list[0].shape, np.nan, dtype=np.float32)
+    for top in range(0, out.shape[0], rows_per_chunk):
         rows = slice(top, top + rows_per_chunk)
         stack = np.stack([v[rows].astype(np.float32) for v in values_list])  # (N, h, W, 3)
         mask = np.stack([m[rows] for m in has_data_list])                    # (N, h, W)

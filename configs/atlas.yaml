@@ -1,0 +1,91 @@
+# Phase 10: Gujarat Land Atlas. Settings shared by every atlas step (src/atlas_*.py).
+
+# --- Area (10.1) ---
+# geoBoundaries API (www.geoboundaries.org/api/current/gbOpen/IND/ADM1/ and .../ADM2/), opened 2026-12-01.
+# ADM1 (states): DataMeet India, CC BY 2.5 IN, year 2011. ADM2 (districts): Pathways Data / lgdirectory.gov.in,
+# ODbL 1.0, year 2021. Gujarat = the ADM1 shape with this name; districts = ADM2 shapes whose centre lies inside it.
+boundary:
+  states_url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IND/ADM1/geoBoundaries-IND-ADM1.geojson
+  districts_url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IND/ADM2/geoBoundaries-IND-ADM2.geojson
+  state_name: Gujarat
+  download_dir: data/atlas/raw_boundaries     # full India files (big, git-ignored)
+  out_dir: data/atlas                         # gujarat.geojson, districts.geojson, blocks.csv
+
+# One statewide grid: UTM zone 43N, 20 m pixels, cut into square blocks. 20 m, not 10 m: this laptop's link
+# downloads about 1.5 MB/s (measured 2026-12-01, 16 parallel streams), and 10 m with 10 bands would take weeks for
+# 9 years. 10 m bands are read from the files' own 2x overviews (4x fewer bytes). Most of Gujarat is in zone 43;
+# the far west (Kutch, west Saurashtra) is in zone 42 and is reprojected, as every global 10 m map does.
+grid:
+  crs: EPSG:32643
+  pixel_m: 20
+  block_px: 500           # 500 px x 20 m = 10 km
+  buffer_m: 1000          # keep blocks that touch Gujarat or the 1 km around it (coast, border)
+
+# --- Composites (10.1) ---
+# Dry season (Dec-Feb), the same window idea as the earlier steps; a year is named by its February.
+seasons:
+  "2018": 2017-12-01/2018-02-28
+  "2019": 2018-12-01/2019-02-28
+  "2020": 2019-12-01/2020-02-29
+  "2021": 2020-12-01/2021-02-28
+  "2022": 2021-12-01/2022-02-28
+  "2023": 2022-12-01/2023-02-28
+  "2024": 2023-12-01/2024-02-29
+  "2025": 2024-12-01/2025-02-28
+  "2026": 2025-12-01/2026-02-28
+# The 6 classic land-cover bands (blue, green, red, near infrared, two short-wave infrared). Red-edge bands left
+# out to save download time (they would add about 60% more bytes).
+bands: [B02, B03, B04, B08, B11, B12]
+max_cloud: 40           # scene-level cloud cover limit; clouds left in are masked per pixel with SCL
+max_scenes: 4           # the clearest scenes used for each block (one per date)
+# SCL classes treated as no data: 0 no data, 1 saturated/defective, 3 cloud shadow, 8 cloud medium,
+# 9 cloud high, 10 thin cirrus. (Sentinel-2 L2A scene classification, ESA product spec.)
+scl_bad: [0, 1, 3, 8, 9, 10]
+threads: 32             # band reads in flight at once (latency-bound, not bandwidth-bound)
+composite_dir: imagery/atlas/composites   # one GeoTIFF per block and year (git-ignored)
+
+# --- Run summary (10.1) ---
+seed: 42
+cost_results: results/atlas_cost.json
+sheet_path: reports/atlas/composites_check.png
+sheet_blocks: 8          # random finished blocks shown on the picture sheet
+
+# --- Training labels (10.2) ---
+# 8 classes chosen for Gujarat (PLAN.md Phase 10). Index = position in this list; 255 = no label.
+classes: [Water, Trees, Mangroves, Wetland, Cropland, Built-up, Bare, Rangeland]
+# Tier-2 reference maps (both CC-BY-4.0, Planetary Computer). Class values read from each collection's STAC
+# metadata on 2026-12-03. A source class maps to the atlas classes it could mean; a pixel gets a label only where
+# the WorldCover class is one of the Impact Observatory class's possible meanings (8.2's "could mean" idea).
+reference_year: "2021"       # WorldCover v200 is 2021 only; IO annual v02 is matched to it; composites of 2021
+worldcover:
+  collection: esa-worldcover
+  asset: map
+  # 10 Tree cover, 20 Shrubland, 30 Grassland, 40 Cropland, 50 Built-up, 60 Bare / sparse vegetation,
+  # 80 Permanent water bodies, 90 Herbaceous wetland, 95 Mangroves. 70 Snow and ice, 100 Moss and lichen: no label.
+  map: {10: [Trees], 20: [Rangeland], 30: [Rangeland], 40: [Cropland], 50: [Built-up], 60: [Bare],
+        80: [Water], 90: [Wetland], 95: [Mangroves]}
+impact_observatory:
+  collection: io-lulc-annual-v02
+  asset: data
+  # 1 Water, 2 Trees, 4 Flooded vegetation, 5 Crops, 7 Built area, 8 Bare ground, 11 Rangeland.
+  # 0 No Data, 9 Snow/ice, 10 Clouds: no label. IO has no mangrove class, so Trees and Flooded vegetation can mean it.
+  map: {1: [Water], 2: [Trees, Mangroves], 4: [Wetland, Mangroves], 5: [Cropland], 7: [Built-up], 8: [Bare],
+        11: [Rangeland]}
+# Train / val blocks: split by 50 km squares (5 x 5 blocks), with a one-block gap between train and val.
+split:
+  min_frac_inside: 0.5     # only blocks mostly inside Gujarat
+  group_blocks: 5          # a group is 5 x 5 blocks = 50 km
+  val_share: 0.2           # share of groups that are val
+  n_train: 240
+  n_val: 60
+label_dir: imagery/atlas/labels            # one uint8 GeoTIFF per block (git-ignored)
+split_csv: data/splits/atlas_blocks.csv        # saved once, tracked, never re-split
+label_results: results/atlas_labels.json
+
+# --- Check points (10.2b) ---
+# Simple random sample of points inside Gujarat, labelled TIER 1C (by eye by Claude, blind to every model and map)
+# for 2018 and 2026. Simple random, not stratified by the map: the map does not exist yet, and a simple random sample
+# needs no strata for unbiased areas (rare classes get wide ranges; extra points can be added per map class in 10.4).
+check_points:
+  n: 600
+  csv: data/splits/atlas_check_points.csv      # saved once, tracked

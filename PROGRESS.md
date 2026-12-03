@@ -3,7 +3,7 @@
 Claude updates this at the end of every step. Keep entries short.
 
 ## Current step
-10.1 Statewide grid and composites (Phase 10, Gujarat Land Atlas; started 2026-12-01)
+10.2 Training and check data (Phase 10; started 2026-12-03)
 
 ## Status
 in progress
@@ -67,8 +67,8 @@ Note for adding npm packages: npm 10.9.2 crashes when adding vitest ("edgesOut" 
 - [-] 7.2 Launch  <!-- SKIPPED: project wrapped up as a portfolio piece -->
 - [-] 9.1 Optional, last: live "Map your own area" API  <!-- not done -->
 - [x] 10.0 Reframe the project (Gujarat Land Atlas)  <!-- 2026-12-01 by Claude -->
-- [ ] 10.1 Statewide grid and composites
-- [ ] 10.2 Training and check data
+- [x] 10.1 Statewide grid and composites  <!-- done 2026-12-03 by Claude -->
+- [ ] 10.2 Training and check data  <!-- in progress: code done, downloads running -->
 - [ ] 10.3 Segmentation model
 - [ ] 10.4 Run the atlas
 - [ ] 10.5 Change hotspots
@@ -153,9 +153,30 @@ Note for adding npm packages: npm 10.9.2 crashes when adding vitest ("edgesOut" 
   (one UTM 43N grid: Gujarat lies mostly in zone 43, the west part in 42; 8 classes include Bare/salt flat and Mangroves
   because the Rann of Kutch and the Gulf of Kutch coast have no EuroSAT class; tier-2 agreement labels because 8.4
   showed single-source map labels hurt).
+- 10.1 (Claude, 2026-12-03): src/atlas_grid.py (Gujarat boundary from geoBoundaries, 33 districts, 2,103 blocks of
+  10 x 10 km on UTM 43N, results/atlas_grid.json) and src/atlas_composite.py (dry-season median of the 4 clearest
+  scenes, SCL cloud/shadow mask, per-scene offset fix, resumable). Measured on 2 x 30 seeded random blocks (2026 and
+  2018), results/atlas_cost.json: about 4 s and 40 MB downloaded per block with 3 blocks in parallel, so about
+  2.4 h per statewide year and 21 h / 750 GB for all 9 years (straight-line estimate; download counts the whole
+  laptop, so an upper bound), 44.5 GB on disk. Picture sheet: reports/atlas/composites_check.png (looked right:
+  cloud-free, 2018 and 2026 line up). Two bugs found and fixed while measuring: (1) `netstat -e` has a 32-bit byte
+  counter that wrapped (negative download), now the 64-bit adapter counters; (2) blocks on a tile edge with no whole
+  scene got cloud-free SLIVERS (0.01% of the block) as their 4 scenes, so 99.9% of the block had no data; scenes are
+  now ranked by how much of the block they cover, worst block now 0.66% never clear.
 <!-- One line per finished step: 
 
 ## Decisions made
+- **10.1 (Claude, 2026-12-01/03): 20 m pixels and 6 bands, not PLAN's 10 m and 10 bands.** Reason: the laptop link
+  (download measured in results/atlas_cost.json) makes 10 m x 10 bands x 9 years take weeks. 10 m bands are read
+  from their 2x overviews. Bands: B02 B03 B04 B08 B11 B12 (red-edge left out, about 60% more bytes). Blocks are
+  10 km = 500 px. The website and write-up must say "20 m", never "10 m".
+- **10.2 (Claude, 2026-12-03):** reference labels = pixels where WorldCover 2021 and Impact Observatory 2021 agree,
+  using "could mean" sets (IO has no mangrove class, so IO Trees / Flooded vegetation can mean Mangroves); class
+  lists read from the STAC metadata. Training inputs = 2021 composites (the label year). Split by 50 km squares,
+  20% val, one-block gap, 240 train + 60 val blocks (data/splits/atlas_blocks.csv). Check points: 600 simple random
+  points in Gujarat (data/splits/atlas_check_points.csv), labelled tier 1C for 2018 and 2026; simple random because
+  no map exists yet to stratify by; rare classes will get wide ranges, and extra stratified points may be added in
+  10.4 (the estimator must then handle the two designs, Stehman 2014).
 - **Wrap-up (user's decision, 2026-11-09): the project is finished as a portfolio piece.** No new models or experiments. 8.3b was stopped
   half-way: arm A `rgb` is done for 3 seeds (results/bands_runs/rgb_calibrated_seed{42,43,44}.csv, left UNTRACKED on purpose, models/bands_rgb/ is git-ignored); `rgb_nir` seed 42 was cut off; no
   band-comparison result exists, so none is reported anywhere (README says so). 8.4-8.12 and 9.1 were not done. What the README therefore
