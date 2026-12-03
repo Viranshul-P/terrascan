@@ -26,3 +26,12 @@ def test_hand_worked_example():
 def test_map_class_without_points_is_nan_not_hidden():
     out = error_adjusted([50, 50], [0, 0], [0, 0], 2)
     assert np.isnan(out["area"]).all()
+
+
+def test_seed_summary_mean_std():
+    from src.atlas_model_report import seed_summary
+    runs = [{"classes": ["a"], "val_agreement": a, "val_macro_f1": f, "val_f1_per_class": {"a": f}}
+            for a, f in [(0.9, 0.5), (0.8, 0.7)]]
+    s = seed_summary(runs)
+    assert s["val_agreement"] == {"mean": 0.85, "std": 0.05}
+    assert s["val_f1_per_class"]["a"] == {"mean": 0.6, "std": 0.1}
