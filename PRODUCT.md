@@ -2,72 +2,69 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Written by Claude during step 5.3a (`/impeccable init`), from SPEC.md, PLAN.md, the repo, and the user's answers on
-2026-11-05. Facts marked "inferred" came from the repo, not from a user answer.
+Rewritten by Claude on 2026-12-03 for Phase 10 (Gujarat Land Atlas), from the user's direction of 2026-12-01
+("a bold, creative, fun-to-use website"; friends called the old site vague and basic). It replaces the 5.3a brief
+(Apple-like restraint, four cities). Under CLAUDE.md "Who does what", Claude made every choice below.
 
 ## Platform
 
 web
 
 ## Stack
-Vite + React + TypeScript + MapLibre GL, in `web/`. Styling is plain CSS with CSS custom properties, no Tailwind
-(user's choice, 2026-11-05). A small FastAPI service in `api/` is only for "map your own area". Free static hosting
-for the site (step 6.2). Free tiers only.
+Vite + React + TypeScript + MapLibre GL, in `web/`. Plain CSS with custom properties, no Tailwind (kept from 5.3a).
+Map data as PMTiles / static files (step 10.6); large files on Hugging Face if the site host can't hold them. Free
+tiers only. No live API is needed for the atlas.
 
 ## Users
-Primary (user's answer): recruiters and engineers judging the author's work. They skim for 30 to 60 seconds and
-want to see a real working model, honest numbers and good engineering. Curious members of the public come second.
+First: recruiters and engineers who give the site 30 to 60 seconds and judge whether the work is real. Second:
+people from Gujarat who want to see their own district change.
 
 ## Product Purpose
-TerraScan is a land-use model for satellite images (10 classes: farmland, forest, residential, industrial, water and
-more). The website shows how Indian cities changed between two years (2018 and 2026), on a real map, and lets a
-visitor map a small area of their own. Success: after one minute a visitor remembers "an AI that maps how Indian
-cities changed, and honestly tells you how wrong it can be" (user's answer).
+The Gujarat Land Atlas: a land-cover map of the whole state at 20 m, for every dry season from 2018 to 2026, made by
+the project's own segmentation model, checked against a random statewide sample, with areas per district given as
+honest ± ranges. Success: after one minute a visitor remembers "every field, town and salt flat in Gujarat, mapped
+year by year, and it tells you how sure it is".
 
 ## Positioning
-Most land-use demos show a map and stop. TerraScan shows the map and then measures itself: the model was trained on
-European images, the site shows how much it got worse on Indian images and how fine-tuning fixed part of that, and it
-compares the change it reports in Ahmedabad with a hand-checked sample of how much change was real.
+Global 10 m land-cover maps already exist (ESA WorldCover, Impact Observatory, Dynamic World), so the atlas never
+claims to be the first or the best. What it adds: one state, every year in one consistent series, areas with
+error-adjusted ranges from a random check sample, and the change made easy to explore.
 
-## Operating Context
-Visitors arrive from a resume, GitHub, LinkedIn or a blog post, on a laptop or a phone. They don't install anything.
-The showcase cities (Ahmedabad, Vadodara, Surat, Rajkot) are pre-computed static files, so they load instantly; the
-live "map your own area" depends on a free API host that sleeps and needs time to wake up.
+## Personality
+Bold and playful, not corporate. The map is the hero and fills the screen. Big type, strong colour, motion that
+explains (time scrubbing, flying to a hotspot). Fun to poke at: a time scrubber, "spot the change" game, district
+cards to flip through. The fun never costs honesty: every number shows its range and its source file.
 
 ## Capabilities and Constraints
-- Showcase: before/after (2018 | 2026) land-use overlay per city, per-patch class and confidence, km² per class,
-  biggest from→to changes, downloads (GeoTIFF, PNG, CSV). Files in `web/public/data/<city>/`.
-- Live: draw a box up to about 10 × 10 km, pick a year, get the same map from the API (`api/`).
-- One patch = 64 × 64 px at 10 m = 640 m × 640 m. The map is coarse: one class per 640 m square.
-- The model is only measured on Gujarat. Live maps elsewhere are untested and the site must say so.
-- Reported change is inflated: the 4.8 check found about half of the reported Ahmedabad change was real. The other
-  three cities were not checked; the site must say so next to their change numbers.
-- Every number on the site is read from data files generated from `results/`, never typed into the UI.
-- English only (user's answer).
+- Opens on the whole of Gujarat. A time scrubber 2018 to 2026 (the years that are finished).
+- Fly to change hotspots (10.5), each with a short caption checked against an opened source.
+- District cards: km² per class per year with ± ranges where the check sample allows it.
+- "Spot the change" game built from real hotspots.
+- One honest line above the fold: what the map is, its resolution (20 m), and how it was checked.
+- Chapter 1, the origin story: the first EuroSAT classifier, measured on Indian land, and why it failed
+  (numbers from `results/india_after.json`).
+- Every number is read from data files generated from `results/`, never typed into the UI.
+- Pixels are 20 m, never described as 10 m. Labels that trained the model are "reference maps that agree", never
+  "ground truth". Check labels are "labelled by eye by the author's AI assistant, blind".
+- English only.
 
 ## Brand Commitments
-- Name: TerraScan. No logo or brand colours exist yet (inferred).
-- Design brief in PLAN.md (5.3a and "Rules for all of 5.3a–5.3d") is binding: Apple-like restraint, calm, lots of
-  whitespace, large confident type for key numbers, nothing cluttered or "funky"; visual first (one strong visual plus
-  one or two short sentences per section); a globe that flies down to Ahmedabad and tilts into 3D; purposeful motion
-  only; fast. Neutral palette with one accent colour.
-- Voice: plain, honest, short. No hype.
+- Name: Gujarat Land Atlas (project repo: TerraScan).
+- Land-cover colours: colour-blind safe, one fixed colour per class across every page and download.
+- Voice: plain, short, warm. No hype words ("revolutionary", "first", "AI-powered").
 
 ## Evidence on Hand
-- Map data: `web/public/data/index.json` and `web/public/data/<city>/summary.json`, overlays, RGB WebP, GeoTIFF,
-  GeoJSON, CSV.
-- Model comparison (Europe): `results/comparison.md` and `results/<model>.json`.
-- India drop and fix (3 seeds): `results/india_after.json`, key `summary_mean_std_over_seeds`.
-- Change check (Ahmedabad): `results/change_check.json` and `results/change_check.md`.
-- Grad-CAM and other figures: `reports/figures/`.
+- Grid and cost: `results/atlas_grid.json`, `results/atlas_cost.json`.
+- Training labels: `results/atlas_labels.json` (tier 2).
+- Later steps add `results/atlas_model.json`, `results/atlas_areas.json`, `results/atlas_hotspots.json`.
 - No testimonials, users, press or usage numbers exist. Don't invent any.
 
 ## Product Principles
-1. Show, then measure. Every claim on the map is followed by how far to trust it.
-2. Limitations are part of the product, shown plainly, never hidden (user's answer).
-3. The visitor sees it work within seconds, without reading.
-4. Every number comes from a file, and the file is named somewhere a curious visitor can find it.
+1. The map first, within two seconds, without reading.
+2. Every claim carries its range and its source.
+3. Limitations sit next to the thing they limit.
+4. Play is the way in: scrub, fly, guess, compare.
 
 ## Accessibility & Inclusion
-Works on a 360 px wide phone and with a keyboard; land-use class colours are colour-blind safe; all motion respects
-`prefers-reduced-motion` (PLAN.md rules for 5.3).
+Works on a 360 px phone and with a keyboard; colour-blind safe classes; all motion respects
+`prefers-reduced-motion`; the time scrubber and game are keyboard operable.
