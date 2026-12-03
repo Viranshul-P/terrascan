@@ -94,3 +94,16 @@ check_points:
   sheet_dir: imagery/atlas/check_sheets        # labelling pictures (git-ignored, made by src/atlas_check.py)
   labels_csv: data/splits/atlas_check_labels.csv   # tier 1C labels, written while looking at the sheets
   reference_csv: data/atlas/check_reference.csv    # public maps at the points (sampled AFTER labelling)
+
+# --- Change hotspots (10.5) ---
+hotspots:
+  cell_px: 10              # 10 px x 20 m = 200 m cells
+  min_share: 0.25          # a cell counts if at least a quarter of its pixels changed that way
+  min_cells: 4             # ignore groups smaller than 4 cells (0.16 km²): mostly map noise
+  top_n: 25
+  types:                   # name: the class the land turned into (from any other class)
+    new_built_up: Built-up
+    new_water: Water
+    new_cropland: Cropland
+    new_bare: Bare
+  results: results/atlas_hotspots.json

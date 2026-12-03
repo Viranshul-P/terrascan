@@ -293,3 +293,20 @@ def test_district_raster_and_pair_counts():
     assert d.tolist() == [[1, 1, 0, 0], [1, 1, 0, 0], [0, 0, 2, 2], [0, 0, 2, 2]]
     m = np.array([[0, 1, 1, 1], [0, 0, 1, 1], [1, 1, 1, 0], [1, 1, 1, 1]])
     assert count_pairs(d, m, 3, 2).tolist() == [[0, 8], [3, 1], [1, 3]]  # row 0 = no district
+
+
+def test_changed_into_cell_shares_and_hotspots():
+    from src.atlas_hotspots import cell_shares, changed_into, find_hotspots
+    before = np.array([[4, 4, 5, NO_LABEL], [4, 4, 4, 4]])
+    after = np.array([[5, 4, 5, 5], [5, 5, 4, 4]])
+    mask = changed_into(before, after, 5)  # already built-up and no-data pixels do not count
+    assert mask.tolist() == [[True, False, False, False], [True, True, False, False]]
+    assert cell_shares(mask, 2).tolist() == [[0.75, 0.0]]
+    share = np.zeros((6, 6))
+    share[0:2, 0:2] = 0.5   # 4 touching cells
+    share[2, 2] = 1.0       # touches the group diagonally, so it joins it
+    share[5, 5] = 1.0       # alone: smaller than min_cells
+    found = find_hotspots(share, np.full((6, 6), 0.04), min_share=0.25, min_cells=4)
+    assert len(found) == 1 and found[0]["cells"] == 5
+    assert np.isclose(found[0]["changed_km2"], (4 * 0.5 + 1.0) * 0.04)
+    assert found[0]["cell_box"] == [0, 0, 3, 3]
