@@ -93,3 +93,4 @@ check_points:
   csv: data/splits/atlas_check_points.csv      # saved once, tracked
   sheet_dir: imagery/atlas/check_sheets        # labelling pictures (git-ignored, made by src/atlas_check.py)
   labels_csv: data/splits/atlas_check_labels.csv   # tier 1C labels, written while looking at the sheets
+  reference_csv: data/atlas/check_reference.csv    # public maps at the points (sampled AFTER labelling)
