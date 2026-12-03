@@ -3,7 +3,9 @@
     python -m src.atlas_evaluate
 
 Check labels are TIER 1C: labelled by eye by the author's AI assistant (Claude), blind to every
-model and map, from the 20 m composites. The points are a simple random sample of Gujarat, so a
+model and map, from the 20 m composites. A label is a class name, `unclear` (could not tell) or
+`not_blind` (the labeller had seen a map of that spot before labelling); only classes are scored.
+The points are a simple random sample of Gujarat, so a
 plain share of points is an unbiased estimate (overall accuracy, share of land that changed).
 Areas use the error-adjusted estimator (src/atlas_area.py) with the mapped km² as strata weights.
 Writes results/atlas_check.json (accuracy, baselines, change) and results/atlas_areas.json.
@@ -82,7 +84,8 @@ def main():
         has_map = ours != NO_LABEL
         outside = ~points.block_id[ok].isin(train_blocks).to_numpy()
         result = {
-            "points_labelled": int(ok.sum()), "points_unclear": int((~ok).sum()),
+            "points_labelled": int(ok.sum()),
+            "points_not_scored": label[~ok].value_counts().to_dict(),  # unclear / not_blind
             "atlas_overall_accuracy": share_ci(ours[has_map] == truth[has_map]),
             "atlas_overall_accuracy_outside_training_blocks":
                 share_ci((ours == truth)[has_map & outside]),

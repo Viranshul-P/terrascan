@@ -19,6 +19,7 @@ statewide composites 2026 then 2018 (`imagery/atlas/long_run_2.log`, resumable: 
 3. When 2018 and 2026 composites exist: `python -m src.atlas_check sheets`, label all 600 points BLIND from the
    sheets only (tier 1C) into data/splits/atlas_check_labels.csv (point_id,label_2018,label_2026; a class name or
    `unclear`). Do not look at any map or model output for those points before the file is committed.
+   p0493 = `not_blind` (Claude saw the 2026 model map of its block r024_c061 during a sanity check, 2026-12-03).
 4. Only then: `python -m src.atlas_check reference`, `python -m src.atlas_areas --years 2018 2026`,
    `python -m src.atlas_evaluate`, `python -m src.atlas_hotspots --years 2018 2026`; write hotspot captions only
    from opened sources.
